@@ -23,7 +23,7 @@ export const PERIODS: { key: PeriodKey; label: string }[] = [
   { key: "7d", label: "최근 7일" },
   { key: "30d", label: "최근 30일" },
   { key: "month", label: "이번 달" },
-  { key: "all", label: "전체" },
+  { key: "all", label: "최근 90일" }, // 유입 관리 화면이 최근 90일만 읽는다 (TrafficView 의 DAYS) — 이름을 실제 기간에 맞춘다
 ];
 
 const DAY = 86400000;

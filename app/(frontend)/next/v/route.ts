@@ -3,8 +3,10 @@
 //   (없음)      새 페이지 보기 → { id } 반환 (나갈 때 체류시간 갱신에 씀)
 //   "duration"  체류시간·스크롤 갱신
 //   "click"     상담 버튼 클릭 (전화·톡톡·카카오·홈페이지)
+import { after } from "next/server";
 import { getPayload } from "payload";
 import config from "@payload-config";
+import { pruneOldPageViews } from "@/lib/pruneViews";
 import { detectAppSource, detectDevice, isBot, normalizeSource } from "@/lib/tracking";
 
 const clamp = (n: unknown, max: number) => Math.max(0, Math.min(Number(n) || 0, max));
@@ -81,5 +83,7 @@ export async function POST(req: Request): Promise<Response> {
       event: "view",
     },
   });
+  // 1년이 지난 방문 기록 지우기 — 응답을 보낸 뒤에, 하루에 한 번만 실제로 실행된다
+  after(() => pruneOldPageViews(payload));
   return Response.json({ id: doc.id });
 }
