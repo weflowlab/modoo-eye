@@ -20,6 +20,10 @@ import { RelatedSidebar } from "@/components/post/RelatedSidebar";
 import { MoreContents } from "@/components/post/MoreContents";
 import { ViewCounter } from "@/components/post/ViewCounter";
 
+// 글 상세도 1시간마다 다시 만든다 — 예약 발행 글을 발행 시각 전에 누가 열면 404 가 만들어지는데,
+// 주기가 없으면 그 404 가 다음 배포 때까지 그대로 나갔다 (2026-12-01·02 예약 글 두 편이 이렇게 막힘)
+export const revalidate = 3600;
+
 // 발행된 모든 글을 빌드 시 정적 생성 (이후 글은 Payload 저장 훅의 revalidatePath 로 생성)
 export async function generateStaticParams() {
   const posts = await getAllPosts();

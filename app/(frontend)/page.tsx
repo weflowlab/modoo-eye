@@ -13,7 +13,9 @@ import { StrengthsSection } from "@/components/home/StrengthsSection";
 import { FaqSection } from "@/components/home/FaqSection";
 
 // 최대 1분에 한 번 다시 생성: 예약 발행(발행일이 지난 글)이 1분 안에 나타나고, 조회수 순위도 갱신된다. 방문자는 항상 캐시된 페이지를 받는다.
-export const revalidate = 60;
+// 1시간 — 예약 발행 글이 발행 시각 뒤 1시간 안에 목록에 뜨게. 글을 저장하면 저장 훅이 바로 다시 만든다.
+// 전에는 60초였는데, 로봇이 들를 때마다 1분마다 글 전체를 DB 에서 다시 읽어 전송량을 크게 쓴다 (weflow 에서 겪음, 2026-12-03)
+export const revalidate = 3600;
 
 export default async function HomePage() {
   const [home, popular, latest, doctors] = await Promise.all([getHome(), getPopularPosts(4), getLatestPosts(8), getDoctors()]);

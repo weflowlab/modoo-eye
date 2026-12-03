@@ -9,7 +9,9 @@ import { CategoryTabs } from "@/components/posts/CategoryTabs";
 import { PostBrowser } from "@/components/posts/PostBrowser";
 
 // 최대 1분에 한 번 다시 생성 (예약 발행 글 반영)
-export const revalidate = 60;
+// 1시간 — 예약 발행 글이 발행 시각 뒤 1시간 안에 목록에 뜨게. 글을 저장하면 저장 훅이 바로 다시 만든다.
+// 전에는 60초였는데, 로봇이 들를 때마다 1분마다 글 전체를 DB 에서 다시 읽어 전송량을 크게 쓴다 (weflow 에서 겪음, 2026-12-03)
+export const revalidate = 3600;
 
 // 모든 카테고리를 빌드 시 정적 생성
 export async function generateStaticParams() {

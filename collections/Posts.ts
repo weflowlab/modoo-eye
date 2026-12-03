@@ -239,7 +239,8 @@ export const Posts: CollectionConfig = {
         const catId = doc.category && typeof doc.category === "object" ? doc.category.id : doc.category;
         if (!catId) return;
         const cat = await req.payload.findByID({ collection: "categories", id: catId, depth: 0 });
-        const paths = ["/", "/posts", `/${cat.slug}`, `/${cat.slug}/${doc.slug}`];
+        // rss·사이트맵도 함께 — 빠뜨리면 새 글이 사이트맵에 안 들어간다 (2026-12-03)
+        const paths = ["/", "/posts", "/rss.xml", "/sitemap.xml", `/${cat.slug}`, `/${cat.slug}/${doc.slug}`];
         if (previousDoc?.slug && previousDoc.slug !== doc.slug) paths.push(`/${cat.slug}/${previousDoc.slug}`);
         await revalidate(paths);
       },
@@ -249,7 +250,7 @@ export const Posts: CollectionConfig = {
       async ({ doc, req, context }) => {
         if (context.disableRevalidate) return;
         const catId = doc.category && typeof doc.category === "object" ? doc.category.id : doc.category;
-        const paths = ["/", "/posts"];
+        const paths = ["/", "/posts", "/rss.xml", "/sitemap.xml"];
         if (catId) {
           const cat = await req.payload.findByID({ collection: "categories", id: catId, depth: 0 });
           paths.push(`/${cat.slug}`, `/${cat.slug}/${doc.slug}`);
