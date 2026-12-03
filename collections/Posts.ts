@@ -242,7 +242,7 @@ export const Posts: CollectionConfig = {
         // rss·사이트맵도 함께 — 빠뜨리면 새 글이 사이트맵에 안 들어간다 (2026-12-03)
         const paths = ["/", "/posts", "/rss.xml", "/sitemap.xml", `/${cat.slug}`, `/${cat.slug}/${doc.slug}`];
         if (previousDoc?.slug && previousDoc.slug !== doc.slug) paths.push(`/${cat.slug}/${previousDoc.slug}`);
-        await revalidate(paths);
+        await revalidate(paths, false, true);
       },
     ],
     // 삭제 시에도 글 페이지(정적 생성)와 목록을 바로 갱신한다. 없으면 글 페이지가 다음 배포 때까지 남는다
@@ -255,7 +255,7 @@ export const Posts: CollectionConfig = {
           const cat = await req.payload.findByID({ collection: "categories", id: catId, depth: 0 });
           paths.push(`/${cat.slug}`, `/${cat.slug}/${doc.slug}`);
         }
-        await revalidate(paths);
+        await revalidate(paths, false, true);
       },
     ],
   },

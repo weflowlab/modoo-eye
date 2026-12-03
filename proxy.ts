@@ -23,7 +23,9 @@ export function proxy(request: NextRequest) {
   // 1) 주소 통일 (정식 주소가 실제 도메인일 때만. localhost 면 건너뜀)
   const canonical = canonicalHost();
   const host = (request.headers.get("host") || "").split(":")[0].toLowerCase();
-  if (canonical && !canonical.includes("localhost") && host && host !== canonical) {
+  // 5분 예약 발행 작업(/next/cron/…)은 넘기지 않는다 — Vercel Cron 은 넘겨받은 주소를 따라가지 않는다
+  const isCron = request.nextUrl.pathname.startsWith("/next/cron/");
+  if (!isCron && canonical && !canonical.includes("localhost") && host && host !== canonical) {
     const isDefault = host === VERCEL_DEFAULT_HOST;
     const isWww = host === `www.${canonical}`;
     if (isDefault || isWww) {
