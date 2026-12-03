@@ -7,6 +7,8 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { getScheduledPosts, SCHEDULE_TAG } from "@/lib/schedule";
 
 export const dynamic = "force-dynamic";
+// 멈춰도 60초에서 끊는다 — 2026-12-03 첫 실행이 서버 기동 때의 DB 잠금 대기로 300초를 다 쓰고 시간 초과된 일이 있었다
+export const maxDuration = 60;
 
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
