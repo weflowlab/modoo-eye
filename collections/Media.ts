@@ -3,7 +3,7 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import type { CollectionConfig } from "payload";
-import { storageEnabled } from "../lib/objectStorage";
+import { fileUrl, storageEnabled } from "../lib/objectStorage";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -27,7 +27,14 @@ export const Media: CollectionConfig = {
       { name: "content", width: 1200, height: undefined, formatOptions: { format: "webp", options: { quality: 82 } } },
       { name: "og", width: 1200, height: 630, position: "centre", formatOptions: { format: "webp", options: { quality: 82 } } },
     ],
-    adminThumbnail: "thumbnail",
+    // 관리자 사진 목록의 미리보기 주소. 크기 이름("thumbnail")만 주면 Payload 가 DB 에 저장된 주소가 사이트 안 경로(/files/…)일 때
+    // /api/media/file/… 로 바꿔 버리는데, 버킷을 쓰면 그 경로는 사진을 내주지 않아 500 이 난다 → 버킷 주소를 직접 만든다.
+    adminThumbnail: ({ doc }) => {
+      const thumb = (doc.sizes as { thumbnail?: { filename?: string; url?: string } } | undefined)?.thumbnail;
+      if (!storageEnabled) return thumb?.url ?? null; // Blob·로컬은 DB 에 저장된 주소 그대로
+      const name = thumb?.filename ?? (doc.filename as string | undefined);
+      return name ? fileUrl(`media/${name}`) : null;
+    },
     focalPoint: true,
   },
   fields: [
