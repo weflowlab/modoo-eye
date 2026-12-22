@@ -1,9 +1,19 @@
 import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
+import { FILES_PATH, STORAGE_BUCKET } from "./lib/objectStorage";
 
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
+  },
+  // 업로드 사진 — 사이트 도메인 /files/… 를 Neon Object Storage 버킷으로 넘긴다 (lib/objectStorage.ts).
+  // 버킷에는 CDN 이 없어 직접 부르면 느리다 → 사이트 주소로 받고 Vercel CDN 이 캐시하게 한다.
+  async rewrites() {
+    const endpoint = process.env.AWS_ENDPOINT_URL_S3;
+    return endpoint ? [{ source: `${FILES_PATH}/:path*`, destination: `${endpoint}/${STORAGE_BUCKET}/:path*` }] : [];
+  },
+  async headers() {
+    return [{ source: `${FILES_PATH}/:path*`, headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=31536000" }] }];
   },
   // Payload 관리자/미리보기(draftMode)와의 호환을 위해 Cache Components 는 끔.
   // 글/의료진 페이지는 generateStaticParams 로 정적 생성되고, Payload 저장 훅의 revalidatePath 로 갱신된다.

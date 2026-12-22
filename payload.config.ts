@@ -6,6 +6,8 @@ import { buildConfig } from "payload";
 import { sqliteAdapter } from "@payloadcms/db-sqlite";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
+import { s3Storage } from "@payloadcms/storage-s3";
+import { STORAGE_BUCKET, fileUrl, s3ClientConfig, storageEnabled } from "./lib/objectStorage";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { ko } from "@payloadcms/translations/languages/ko";
 import sharp from "sharp";
@@ -106,16 +108,36 @@ export default buildConfig({
         // SQLite 는 쓰기 잠금이 하나뿐이라, 요청 하나가 트랜잭션 안에서 실패하면 잠금이 풀리지 않고 서버 전체가 멈추는 일이 있었다.
         transactionOptions: false,
       }),
-  // 이미지 저장소: BLOB_READ_WRITE_TOKEN 이 있으면 Vercel Blob, 없으면 public/media (로컬 개발용)
-  plugins: process.env.BLOB_READ_WRITE_TOKEN
+  // 이미지 저장소 (lib/objectStorage.ts 참고)
+  //  1) Neon Object Storage 접속 정보가 있으면 버킷 'modoo-media' 의 media/ 아래 — 고객 계정 이관 때 함께 넘어간다
+  //  2) 없고 BLOB_READ_WRITE_TOKEN 이 있으면 예전 Vercel Blob (옮기는 동안의 대비)
+  //  3) 둘 다 없으면 public/media (로컬 개발용)
+  // 1) 의 사진 주소는 사이트 도메인 /files/media/<파일명> — next.config rewrites 가 버킷으로 넘기고 Vercel CDN 이 캐시한다.
+  // 저장소 플러그인이 media 에 'prefix' 칸을 쓴다. 이 프로젝트는 마이그레이션 파일이 없어서, 배포 전에 운영 DB 에 직접 넣었다:
+  //   ALTER TABLE "media" ADD COLUMN IF NOT EXISTS "prefix" varchar DEFAULT 'media';  (빠뜨리면 배포 직후 블로그가 500 — kpsc 때 겪음)
+  plugins: storageEnabled
     ? [
-        vercelBlobStorage({
-          // 공개 블로그라 접근 제어가 필요 없으니 이미지 주소를 Blob CDN 주소로 바로 쓴다 (Payload 서버를 거치지 않음)
-          collections: { media: { disablePayloadAccessControl: true } },
-          token: process.env.BLOB_READ_WRITE_TOKEN,
+        s3Storage({
+          collections: {
+            media: {
+              prefix: "media",
+              disablePayloadAccessControl: true,
+              generateFileURL: ({ filename, prefix }) => fileUrl(`${prefix ? `${prefix}/` : ""}${filename}`),
+            },
+          },
+          bucket: STORAGE_BUCKET,
+          config: s3ClientConfig,
         }),
       ]
-    : [],
+    : process.env.BLOB_READ_WRITE_TOKEN
+      ? [
+          vercelBlobStorage({
+            // 공개 블로그라 접근 제어가 필요 없으니 이미지 주소를 Blob CDN 주소로 바로 쓴다 (Payload 서버를 거치지 않음)
+            collections: { media: { disablePayloadAccessControl: true } },
+            token: process.env.BLOB_READ_WRITE_TOKEN,
+          }),
+        ]
+      : [],
   sharp,
   // 프론트/미리보기에서 쓰는 공개 URL
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000",

@@ -11,11 +11,13 @@
     "seed": "curl -s http://localhost:3000/api/dev-seed"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1195.0",
     "@payloadcms/db-postgres": "^3.91.0",
     "@payloadcms/db-sqlite": "^3.91.0",
     "@payloadcms/live-preview-react": "^3.91.0",
     "@payloadcms/next": "^3.91.0",
     "@payloadcms/richtext-lexical": "^3.91.0",
+    "@payloadcms/storage-s3": "^3.91.0",
     "@payloadcms/storage-vercel-blob": "^3.91.0",
     "@payloadcms/translations": "^3.91.0",
     "@payloadcms/ui": "^3.91.0",
